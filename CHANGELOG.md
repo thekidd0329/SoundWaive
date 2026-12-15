@@ -1,5 +1,31 @@
 # Changes
 
+## [1.18.0] - 2026-12-15
+
+### Added
+- **8-bit side-scroller preset** (Preset › **8-bit side-scroller**, look style `Scroller`). The song becomes footage of an original retro platform game: a hooded runner with a gold scarf runs through a constantly scrolling level with parallax sky, mountains, hills and ground tiles, under a game HUD. It is a video look, not a playable game. It uses the same import, preview, export, Release Pack, lyrics and title workflow as every other look.
+  - The game is drawn into a 270-pixel-wide buffer (one game pixel = 4 units of the 1080-wide frame) with a limited 16-color palette per biome, and scaled up with nearest-neighbour filtering, so pixels stay square at 720p, 1080p and the 4K Release Pack.
+  - Every frame is a pure function of the music time, the analysis and the look's seed (`RetroScroller`, no Android classes). Scrubbing, the preview, the CPU export and the GPU export draw the same pixels. The world, the scenery and the hero's moves come from the song's beat grid, so the same song and seed always give the same level.
+  - The look's symbol (the drippy crown by default, or your artwork) is the HUD emblem, centred in the top bar. It keeps the bar punch and the beat bounce. A chosen photo, GIF or video background shows through the sky.
+  - All sprites (hero, slime, boss, coins, gems, blocks), scenery and the 3x5 HUD font are original pixel art defined in code. No third-party sprites or characters.
+- What drives the game:
+  - **Beats**: the hero jumps on bar lines and strong beats and lands on the next beat. Every beat has a coin, collected exactly on the beat (at the top of a jump, or in stride).
+  - **Kick and bass**: the ground shakes with the kick; slimes walk in and are stomped on landings that carry a kick; the sun, the boss and the night lanterns pulse with the bass.
+  - **Hits between beats** (onsets): gems collected in mid-air. **Hi-hats and highs**: sparkles around the hero and twinkling stars. **Snare**: the floating blocks bump.
+  - **Energy**: scroll speed (from the energy integral the other looks already use, times the tempo) and how much scenery and how many floating blocks the level has. Density is decided when that spot of the level reaches the hero, so nothing pops in or out.
+  - **Bass notes**: the height of the floating blocks.
+  - **Sections** (every 8 bars in the preset; **Bars per scene** changes it, and turning off **Change scenes with the music** keeps one biome until a drop) and **drops**: the biome (meadow, dusk desert, night ruins, crystal ice, volcano). Ground ahead of the hero already shows the next biome, like the end of a stage.
+  - **Build-up and drop**: a boss walks in during the build-up and bursts on the drop, coins rain, the hero powers up, "LEVEL UP!" shows and the world number goes up. The existing drop flash and build-up darkening stay on.
+  - **Song time**: the HUD level timer counts down to the end of the song (or the trim end); the score counts coins, gems, stomps and bosses.
+
+### Changed
+- **New variation** still draws only from the abstract presets, so a given seed gives the same variation as before.
+
+### Tests
+- `RetroScrollerTest` (JVM): a moment always draws the same frame (in any order, on a fresh renderer, after other frame shapes), the world always scrolls forward, and every frame shape (9:16, 4:5, 1:1, 16:9) is filled. It also writes sample frames to `app/build/reports/side-scroller/`, which CI uploads with the test reports.
+
+Not built or run locally. Awaiting CI and Christian's on-device test.
+
 ## [1.17.5] - 2026-11-27
 
 ### Fixed

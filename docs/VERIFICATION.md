@@ -31,12 +31,13 @@ CI results are recorded separately. They are not a substitute for a device test.
 
 Everything else Christian tested on 1.0 through 1.11 worked smoothly.
 
-## 1.12.x through 1.17.5
+## 1.12.x through 1.18.0
 
 These builds are awaiting Christian's device test.
 
 | Version | Date | Device test | Notes |
 | --- | --- | --- | --- |
+| 1.18.0 | 2026-12-15 | Awaiting Christian's device test | 8-bit side-scroller preset: an original pixel-art platformer generated from the beat grid, kick, hits, energy, sections and drops, drawn as the scene layer through the shared renderer (preview, CPU and GPU export, Release Pack). Not built or run locally; awaiting CI and Christian's on-device test. |
 | 1.12.0 | 2026-11-19 | Awaiting Christian's device test | GPU effects pass and zero-copy video backgrounds. The 1.12.0 GitHub Actions run failed while downloading the Gradle classpath (a Maven flake). |
 | 1.12.1 | 2026-11-21 | Awaiting Christian's device test | Retrigger of the 1.12 work; no app change. CI green. |
 | 1.13.0 | 2026-11-19 | Awaiting Christian's device test | AI background sharpening (LiteRT). The 1.13.0 GitHub Actions run failed to compile because LiteRT 2.3.0's Kotlin metadata is newer than the bundled compiler. |
@@ -70,6 +71,13 @@ Still to check on the phone, by Christian: the Lyrics tab, alignment time and me
 
 - Align lyrics on the 1.17.0 Pixel build failed with "Couldn't finish: lyrics/cmudict-nostress.txt.gz". Android's AAPT/AGP asset packager strips a trailing `.gz` from asset filenames, so `context.assets.open("lyrics/cmudict-nostress.txt.gz")` threw FileNotFoundException before the models were copied and before the aligner ran. The dictionary is now stored as `app/src/main/assets/lyrics/cmudict-nostress.dict` and copied to `cmudict-nostress.txt.gz` in the no-backup model folder. The copy still runs when the app's last-update stamp changes, so installing this update replaces the 1.17.0 partial copy.
 - Nothing was compiled, tested, rendered or run on a phone for this change.
+- Awaiting Christian's device test.
+
+## 1.18.0 8-bit side-scroller — December 15, 2026
+
+- Nothing was compiled, tested, rendered or run on a phone on the development box for this change (no JDK, Gradle or emulator there, by choice). The Kotlin was checked by reading it against the existing renderer, analysis and export code. The sprite sheets were rasterized from their source rows with a short script to check their shapes and widths; that is not the app's renderer.
+- CI runs `RetroScrollerTest` with the other JVM tests: the same moment gives the same pixels in any render order and on a fresh renderer; the world always scrolls forward; 9:16, 4:5, 1:1 and 16:9 frames are fully drawn. The test writes sample frames of a synthetic 128 BPM song to `app/build/reports/side-scroller/` (the CI `checks-<sha>` artifact). Those frames are the game layer from the real `RetroScroller` code with the crown asset pasted into its HUD slot; they do not include the device symbol pass (bounce, punch), the drop flash, the build-up darkening, lyrics or titles.
+- Still to check on the phone, by Christian: the preset in the live preview (smoothness and scrubbing), a normal export and a Release Pack with it, the look with a photo or video background, and that the other eight presets and New variation look and export as before.
 - Awaiting Christian's device test.
 
 ## Original 1.0 emulator checks

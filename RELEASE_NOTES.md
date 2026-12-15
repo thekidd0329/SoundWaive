@@ -1,5 +1,19 @@
 # SoundWaive release notes
 
+## 1.18.0 — 8-bit side-scroller
+
+**What's new**
+- **A new look: 8-bit side-scroller.** Pick it under Preset. Your song turns into footage of a retro platform game: a little hooded hero runs through a level that never stops scrolling, past mountains, hills and scenery, with a score, coins, world and timer across the top.
+- The game follows your music. The hero jumps on the beat and lands on the next one and grabs a coin on every beat. The ground shakes with the kick, slimes get stomped on the big hits and gems pop between beats. Sparkles come with the hi-hats, and the level runs faster when the song gets louder.
+- The world changes every few bars: meadow, dusk desert, night ruins, crystal ice and volcano. When the song drops, a boss bursts, coins rain down and **LEVEL UP!** flashes.
+- Your crown sits in the middle of the game's top bar and still bounces to the beat.
+- It's the same every time. Scrubbing, the preview and the exported video show the same frames, and the same song always plays the same level.
+
+**Good to know**
+- All of the game art is original pixel art made for SoundWaive.
+- A photo or video background shows through the game's sky.
+- Lyrics and titles show on top of the game like on any other look.
+
 ## 1.17.5 — Cache cleanup
 
 **What's new**

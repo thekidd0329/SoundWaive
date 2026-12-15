@@ -492,6 +492,54 @@ class Settings(var json: JSONObject = newLook()) {
                 // The sound wave line suits the spectrum look; it is off by default elsewhere.
                 set("waveLine", true)
             }
+            SIDE_SCROLLER -> {
+                // Footage of an original 8-bit platformer generated from the song (see
+                // RetroScroller): the beat grid, kick, hits, energy, sections and drops drive the
+                // game. The symbol is the HUD emblem. Abstract layers are off, so the game reads
+                // as a game; the drop flash, the build-up darkening, the bar punch and the bounce
+                // stay (on the emblem). Every switch is spelled out so the preset never depends on
+                // DEFAULTS or on the stored-look upgrade.
+                set("style", RetroScroller.STYLE)
+                set("palette", "Original")
+                set("speed", 1.0)
+                set("drift", 0.0)
+                set("spin", 0.0)
+                set("zoom", .6)
+                set("shake", 0.0)
+                set("particles", 0.0)
+                set("trails", 0)
+                set("echoes", 0)
+                set("rings", 0)
+                set("filaments", 0)
+                set("notes", false)
+                set("spokes", false)
+                set("bars", false)
+                set("grid", false)
+                set("glow", false)
+                set("mirror", false)
+                set("grain", 0.0)
+                set("vignette", .12)
+                set("glitch", 0.0)
+                set("sceneChanges", true)
+                set("sceneBars", 8)
+                set("shockwaves", false)
+                set("downbeatPunch", true)
+                set("colorSplit", false)
+                set("noteGlow", false)
+                set("sparkles", false)
+                set("hitRipple", false)
+                set("brightFringe", false)
+                set("dropFlash", true)
+                set("lightRays", false)
+                set("buildUp", true)
+                set("beatTilt", false)
+                set("beatBounce", true)
+                set("beatOrbit", false)
+                set("soundBlob", false)
+                set("starWarp", false)
+                set("waveLine", false)
+                set("waveRing", false)
+            }
             "Liquid ribbons" -> {
                 set("palette", "Candy")
                 set("style", "Ribbon")
@@ -515,7 +563,10 @@ class Settings(var json: JSONObject = newLook()) {
         val old = this.copy()
         val next = old.i("seed") + 1
         val r = java.util.Random(next.toLong())
-        preset(PRESETS[1 + r.nextInt(PRESETS.size - 1)])
+        // New variation keeps drawing from the abstract looks only, so a seed gives the same
+        // variation as before the side-scroller was added.
+        val pool = PRESETS.filter { it != SIDE_SCROLLER }
+        preset(pool[1 + r.nextInt(pool.size - 1)])
         set("seed", next)
         set("preset", "Custom variation")
         if (!old.b("lockSymbol")) set("symbol", SYMBOLS[r.nextInt(SYMBOLS.size - 1)])
@@ -576,7 +627,10 @@ class Settings(var json: JSONObject = newLook()) {
                 "Minimal pulse",
                 "Spectrum city",
                 "Liquid ribbons",
+                SIDE_SCROLLER,
             )
+        /** The 8-bit side-scroller game look (style [RetroScroller.STYLE]). */
+        const val SIDE_SCROLLER = "8-bit side-scroller"
         val SYMBOLS =
             listOf(
                 "Drippy crown",

@@ -43,8 +43,8 @@ android {
         minSdk = minimumAndroidApi
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 23
-        versionName = "1.17.5"
+        versionCode = 24
+        versionName = "1.18.0"
         ndk { abiFilters += androidTargets.keys }
     }
     compileOptions {

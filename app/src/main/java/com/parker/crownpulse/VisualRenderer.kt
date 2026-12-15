@@ -75,6 +75,12 @@ class VisualRenderer(context: Context) {
     private var dropPower = 0f
     // Light rays on bass: one reusable path for all the beams.
     private val rayPath = Path()
+    // 8-bit side-scroller scene (style RetroScroller.STYLE): the game is drawn into a small pixel
+    // buffer and scaled up without filtering, so every game pixel stays a sharp square.
+    private val retro = RetroScroller()
+    private var retroBitmap: Bitmap? = null
+    private val retroPaint = Paint()
+    private val retroRect = RectF()
     // Sound blob: outline points and one reusable path for the smooth curve through them.
     private val blobX = FloatArray(BeatFx.BLOB_POINTS)
     private val blobY = FloatArray(BeatFx.BLOB_POINTS)
@@ -708,6 +714,11 @@ class VisualRenderer(context: Context) {
                 c.drawBitmap(paper, null, screenRect, p)
             }
         }
+        // The side-scroller is the scene layer: above the background (a chosen photo or video
+        // shows through its sky), below the symbol, effects and full-frame layers. Drawn before
+        // shake and mirroring so the game and its HUD stay upright and on the pixel grid.
+        val scroller = s.s("style") == RetroScroller.STYLE
+        if (scroller) drawRetro(c, t, a, s, bass, kick, snare, hat, high)
         var cx =
             540 +
                 (sin(flow * .48f) * 105 + sin(flow * .19f) * 55) * s.f("drift") +
@@ -716,6 +727,11 @@ class VisualRenderer(context: Context) {
         if (md == 2) {
             cx += sin(flow * .7f) * 60 * s.f("drift")
             cy += yy(sin(flow * .57f) * 130 * s.f("drift"))
+        }
+        if (scroller) {
+            // The symbol is the HUD emblem, centred in the top bar between coins and world.
+            cx = 540f
+            cy = RetroScroller.crownY(h)
         }
         val shakeX = sin(frame * 2f) * snare * s.f("shake") * 30
         val shakeY = cos(frame * 1.7f) * snare * s.f("shake") * 20
@@ -839,7 +855,8 @@ class VisualRenderer(context: Context) {
             )
         }
         val angle =
-            .12f * sin(flow * .65f) +
+            if (scroller) 0f
+            else .12f * sin(flow * .65f) +
                 .055f * sin(flow * 1.4f) +
                 snare * .018f * sin(frame * 2f) +
                 flow * s.f("spin") * .15f
@@ -849,6 +866,8 @@ class VisualRenderer(context: Context) {
         // sized from it shrink to stay inside the frame (16:9 is 1080 x 608 here).
         if (s.b("fitSymbolToFrame")) size *= BackgroundMath.symbolFit(h)
         if (s.s("preset") == "Original crown" && t in 148f..160f) size *= .83f
+        if (scroller)
+            size = RetroScroller.CROWN_SIZE * s.f("scale") * (1f + .12f * kick * s.f("zoom"))
         for (j in tunnel downTo 1) {
             val q = j.toFloat() / tunnel
             symbolOutline(
@@ -1047,6 +1066,49 @@ class VisualRenderer(context: Context) {
         if (LayerOrder.lyrics == LyricsZ.TOP) drawLyrics(c, t, s, shakeX, shakeY)
         if (fade > 0) rect(c, 0f, 0f, 1080f, h, bg, fadeAlpha)
         c.restore()
+    }
+
+    /**
+     * Renders the 8-bit side-scroller for music time [t] and draws it as the scene layer. The
+     * game frame is a pure function of [t], the analysis and the look (see [RetroScroller]), so
+     * the preview, the CPU export and the GPU export draw the same pixels.
+     */
+    private fun drawRetro(
+        c: Canvas,
+        t: Float,
+        a: Analysis,
+        s: Settings,
+        bass: Float,
+        kick: Float,
+        snare: Float,
+        hat: Float,
+        high: Float,
+    ) {
+        val r = retro
+        val override = s.f("tempoOverride")
+        r.seed = s.i("seed")
+        r.speed = s.f("speed")
+        r.fixedGrid = override >= 30f
+        r.tempo = if (override >= 30f) override else a.bpm
+        r.sceneBars = s.i("sceneBars").coerceAtLeast(1)
+        r.sceneChanges = s.b("sceneChanges")
+        val start = s.f("trimStart")
+        r.end = if (s.f("trimEnd") > start) min(s.f("trimEnd"), a.duration) else a.duration
+        r.bass = bass
+        r.kick = kick
+        r.snare = snare
+        r.hat = hat
+        r.high = high
+        r.clearSky = s.s("backgroundType") != BackgroundMath.COLOR
+        r.render(a, t, h)
+        var bitmap = retroBitmap
+        if (bitmap == null || bitmap.width != r.width || bitmap.height != r.height) {
+            bitmap = Bitmap.createBitmap(r.width, r.height, Bitmap.Config.ARGB_8888)
+            retroBitmap = bitmap
+        }
+        bitmap.setPixels(r.pixels, 0, r.width, 0, 0, r.width, r.height)
+        retroRect.set(0f, 0f, r.width * RetroScroller.PIXEL, r.height * RetroScroller.PIXEL)
+        c.drawBitmap(bitmap, null, retroRect, retroPaint)
     }
 
     /**
