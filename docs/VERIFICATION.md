@@ -31,12 +31,13 @@ CI results are recorded separately. They are not a substitute for a device test.
 
 Everything else Christian tested on 1.0 through 1.11 worked smoothly.
 
-## 1.12.x through 1.18.0
+## 1.12.x through 1.19.0
 
 These builds are awaiting Christian's device test.
 
 | Version | Date | Device test | Notes |
 | --- | --- | --- | --- |
+| 1.19.0 | 2026-12-16 | Awaiting Christian's device test | Neon-city side-scroller with a per-track LevelSpec (city, boss, one rule), boss gating on build-up drops and energy peaks, lyric cues from the 8-bit library and an optional CRT pass. Compile-checked and JVM-tested on the development box; two 15 s sample exports rendered from the demo song. Awaiting CI and Christian's on-device test. |
 | 1.18.0 | 2026-12-15 | Awaiting Christian's device test | 8-bit side-scroller preset: an original pixel-art platformer generated from the beat grid, kick, hits, energy, sections and drops, drawn as the scene layer through the shared renderer (preview, CPU and GPU export, Release Pack). Not built or run locally; awaiting CI and Christian's on-device test. |
 | 1.12.0 | 2026-11-19 | Awaiting Christian's device test | GPU effects pass and zero-copy video backgrounds. The 1.12.0 GitHub Actions run failed while downloading the Gradle classpath (a Maven flake). |
 | 1.12.1 | 2026-11-21 | Awaiting Christian's device test | Retrigger of the 1.12 work; no app change. CI green. |
@@ -71,6 +72,20 @@ Still to check on the phone, by Christian: the Lyrics tab, alignment time and me
 
 - Align lyrics on the 1.17.0 Pixel build failed with "Couldn't finish: lyrics/cmudict-nostress.txt.gz". Android's AAPT/AGP asset packager strips a trailing `.gz` from asset filenames, so `context.assets.open("lyrics/cmudict-nostress.txt.gz")` threw FileNotFoundException before the models were copied and before the aligner ran. The dictionary is now stored as `app/src/main/assets/lyrics/cmudict-nostress.dict` and copied to `cmudict-nostress.txt.gz` in the no-backup model folder. The copy still runs when the app's last-update stamp changes, so installing this update replaces the 1.17.0 partial copy.
 - Nothing was compiled, tested, rendered or run on a phone for this change.
+- Awaiting Christian's device test.
+
+## 1.19.0 Neon-city side-scroller — December 16, 2026
+
+- Compile check: every main Kotlin source was compiled once with kotlinc 2.1.21 against the Android 37 platform jar (no Gradle, no AGP). The only errors were in files this change does not touch and that need the Gradle dependencies (LiteRT in `AiUpscale.kt`, the generated `R` in `ExportService.kt`) or a newer SDK nullability (`AvcEncoder.kt`, `VideoExporter.kt`). The same set appears at 1.18.0. `RetroScroller`, `LevelSpec`, `RetroLibrary`, `VisualRenderer`, `Models` and `MainActivity` compiled with no errors or warnings. Lint was not run.
+- JVM tests: `RetroScrollerTest` and `LevelSpecTest` were run once with JUnit 4.13.2 against the same sources: 13 tests, all passed. The full Gradle `check` (the other unit tests and lint) was not run locally.
+- Sample exports: two 15-second 1920x1080 30 fps clips were rendered by the real `RetroScroller` from the committed demo song's real analysis (`generated-demo.analysis`, 120 BPM, drops at 6.78 s, 16.76 s and 24.78 s). Both use the window 6.76–21.76 s, muxed with the matching slice of `generated-demo.m4a`. Only the 16.76 s drop qualified for the boss: it comes after the bar-15 breakdown, and the drop-finder loudness rises from 0.382 over the build to 0.443 after the drop, just above the 0.05 rise threshold. The 6.78 s drop has no build (loudness falls) and 24.78 s rises only 0.011, so neither gets a boss.
+  - Level A: Neon Violet, Thruster skull, Snare swarm.
+  - Level B: Amber Smog, Shield eye, Mirror world.
+  - The clips were composited off-device: nearest-neighbour game pixels, the crown asset at a fixed size and the CRT mask. They do not include the device symbol pass (bounce, punch), the drop flash, the build-up darkening, the preset vignette, lyrics or titles. The demo song has no lyrics, so no lyric cues appear in them. The clips are not committed.
+- Still to check on the phone, by Christian:
+  - The preset in the live preview (smoothness and scrubbing) and the new settings section (City, Boss, Rule, CRT screen).
+  - A normal export and a Release Pack, and lyric cues on a song with timed lyrics.
+  - The look with a photo or video background, and the other presets and New variation as before.
 - Awaiting Christian's device test.
 
 ## 1.18.0 8-bit side-scroller — December 15, 2026

@@ -81,6 +81,18 @@ class VisualRenderer(context: Context) {
     private var retroBitmap: Bitmap? = null
     private val retroPaint = Paint()
     private val retroRect = RectF()
+    // The level (city, boss, rule) and lyric cues, cached per song, look and lyrics.
+    private val retroLibrary: RetroLibrary =
+        runCatching { RetroLibrary.parse(context.assets.open("retro/library.json").bufferedReader().use { it.readText() }) }
+            .getOrDefault(RetroLibrary.EMPTY)
+    private var specOf: Analysis? = null
+    private var specKey = ""
+    private var retroSpec: LevelSpec? = null
+    private var cuesOf: LyricTimings? = null
+    private var cuesOn = false
+    // CRT screen pass: an alpha mask drawn in black over the game layer, cached per frame size.
+    private var crtBitmap: Bitmap? = null
+    private val crtPaint = Paint().apply { color = Color.BLACK }
     // Sound blob: outline points and one reusable path for the smooth curve through them.
     private val blobX = FloatArray(BeatFx.BLOB_POINTS)
     private val blobY = FloatArray(BeatFx.BLOB_POINTS)
@@ -1100,6 +1112,21 @@ class VisualRenderer(context: Context) {
         r.hat = hat
         r.high = high
         r.clearSky = s.s("backgroundType") != BackgroundMath.COLOR
+        r.start = start
+        val key = s.i("seed").toString() + "|" + s.s("levelCity") + "|" + s.s("levelBoss") + "|" + s.s("levelRule")
+        if (specOf !== a || specKey != key || retroSpec == null) {
+            retroSpec = LevelSpec.resolve(a, s.i("seed"), s.s("levelCity"), s.s("levelBoss"), s.s("levelRule"))
+            specOf = a
+            specKey = key
+        }
+        r.spec = retroSpec!!
+        // Lyric cues come from the word timings whenever the song has them (shown or not).
+        val timings = lyrics?.timings
+        if (cuesOf !== timings || !cuesOn) {
+            r.cues = if (timings == null) RetroCues.EMPTY else retroLibrary.cues(timings.words.map { it.onset to it.text })
+            cuesOf = timings
+            cuesOn = true
+        }
         r.render(a, t, h)
         var bitmap = retroBitmap
         if (bitmap == null || bitmap.width != r.width || bitmap.height != r.height) {
@@ -1109,6 +1136,16 @@ class VisualRenderer(context: Context) {
         bitmap.setPixels(r.pixels, 0, r.width, 0, 0, r.width, r.height)
         retroRect.set(0f, 0f, r.width * RetroScroller.PIXEL, r.height * RetroScroller.PIXEL)
         c.drawBitmap(bitmap, null, retroRect, retroPaint)
+        if (s.b("crt")) {
+            val ch = ceil(h).toInt().coerceAtLeast(1)
+            var mask = crtBitmap
+            if (mask == null || mask.height != ch) {
+                mask = Bitmap.createBitmap(1080, ch, Bitmap.Config.ALPHA_8)
+                mask.copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(RetroScroller.crtMask(1080, ch, RetroScroller.PIXEL)))
+                crtBitmap = mask
+            }
+            c.drawBitmap(mask, 0f, 0f, crtPaint)
+        }
     }
 
     /**

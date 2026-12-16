@@ -1,5 +1,17 @@
 # SoundWaive release notes
 
+## 1.19.0 — Neon city, bosses and lyric cues
+
+**What's new**
+- **The 8-bit side-scroller is now a neon night city.** Your hero runs across a metal skyway past glowing towers, shooting blue blasts at purple drones. Every kick takes one down. A CRT screen effect gives it the old-monitor look (you can switch it off).
+- **Every song gets its own level:** a city, a boss and one rule that changes how the level plays. Rules include low gravity, a wall that chases you, a snare-only drone swarm, a mirror world after the drop and a bass-line staircase. Leave them on Auto, or pick them under **8-bit side-scroller** in the look settings.
+- **The boss has to earn it.** A boss only shows up when the song really builds into a drop, or hits a big sustained peak. Its health bar drains with the beat, and it explodes exactly on the drop, followed by **STAGE CLEAR!** and fireworks. Songs without a real build get a mini-boss or none.
+- **Lyrics can trigger moments.** With timed lyrics, words like *fire*, *money*, *king*, *rain*, *love*, *shoot*, *run*, *fall* and *night* set off flames, coin rain, a crown power-up, rain, hearts, a big blast, a speed burst, a pit or lights-out, right on the word.
+
+**Good to know**
+- Without lyrics, the level plays from the music alone.
+- The same song and settings always play the same level, in the preview and in every export.
+
 ## 1.18.0 — 8-bit side-scroller
 
 **What's new**

@@ -20,7 +20,7 @@ class RetroScrollerTest {
      * A 24 s song at 128 BPM: a quiet verse, then a loud part from 12 s (a drop), a kick on every
      * beat, a snare on 2 and 4, hats on the off-beats and a bass note every 2 s.
      */
-    private fun song(): Analysis {
+    private fun song(loudAt: Float = 12f): Analysis {
         val fps = 43.066f
         val duration = 24f
         val frames = (duration * fps).toInt()
@@ -28,7 +28,7 @@ class RetroScrollerTest {
         val data = FloatArray(frames * stride)
         for (f in 0 until frames) {
             val t = f / fps
-            val loud = t >= 12f
+            val loud = t >= loudAt
             val sinceBeat = t % period
             val sinceOff = (t + period / 2) % period
             val kick = exp(-sinceBeat * 9f)
@@ -51,7 +51,7 @@ class RetroScrollerTest {
         val onsets = ArrayList<Onset>()
         for (b in beats) {
             onsets.add(Onset(b.time, .8f))
-            onsets.add(Onset(b.time + period * .5f, if (b.time >= 12f) .7f else .4f))
+            onsets.add(Onset(b.time + period * .5f, if (b.time >= loudAt) .7f else .4f))
         }
         val notes = List(12) { Note(it * 2f, 36 + (it * 5) % 12, 1.5f, .8f) }
         return Analysis(duration, fps, bpm, frames, 80, 256, data, notes, onsets, beats)
@@ -118,6 +118,36 @@ class RetroScrollerTest {
         r.clearSky = true
         frame(r, a, 9.5f, 1920f)
         assertTrue(r.pixels.any { it == 0 })
+    }
+
+    @Test
+    fun theBossEarnsItsPlaceAndDiesOnTheDrop() {
+        val a = song()
+        val r = scroller(a)
+        frame(r, a, 1f, 1920f)
+        assertEquals(2, r.bossKind)
+        assertTrue("boss dies at the loud part, not " + r.bossDeath, r.bossDeath in 11f..14f)
+        assertTrue(r.bossHp(r.bossStart + 1.5f) > r.bossHp(r.bossDeath - 1f))
+        assertTrue(r.bossHp(r.bossDeath - .5f) > 0f)
+        assertEquals(0f, r.bossHp(r.bossDeath), 0f)
+        val flat = song(loudAt = 99f)
+        val calm = scroller(flat)
+        frame(calm, flat, 1f, 1920f)
+        assertEquals(0, calm.bossKind)
+    }
+
+    @Test
+    fun eachLevelDrawsItsOwnWorld() {
+        val a = song()
+        val one = scroller(a).apply { spec = LevelSpec(RetroCity.NEON_VIOLET, RetroBoss.THRUSTER_SKULL, RetroRule.SNARE_SWARM, 3) }
+        val two = scroller(a).apply { spec = LevelSpec(RetroCity.AMBER_SMOG, RetroBoss.SHIELD_EYE, RetroRule.LOW_GRAVITY, 3) }
+        frame(one, a, 9f, 1080f)
+        frame(two, a, 9f, 1080f)
+        assertTrue(!one.pixels.contentEquals(two.pixels))
+        frame(one, a, 9f, 1080f)
+        val again = one.pixels.copyOf()
+        frame(one, a, 9f, 1080f)
+        assertArrayEquals(again, one.pixels)
     }
 
     /**

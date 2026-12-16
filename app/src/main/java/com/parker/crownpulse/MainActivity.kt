@@ -1107,6 +1107,14 @@ class MainActivity : Activity() {
         slider("Staff layers", "noteLayers", 1f, 3f, true)
         slider("Note size", "noteSize", .5f, 1.8f)
         slider("Note scroll speed", "noteSpeed", .3f, 2f)
+        section(
+            "8-bit side-scroller",
+            "Level for the side-scroller look. Auto picks a city, boss and rule from the song; the beat, kicks, drops and lyric words drive the game.",
+        )
+        select("City", "levelCity", LevelSpec.CITY_CHOICES)
+        select("Boss", "levelBoss", LevelSpec.BOSS_CHOICES)
+        select("Rule", "levelRule", LevelSpec.RULE_CHOICES)
+        toggle("CRT screen", "crt")
         section("Variation over time")
         toggle("Change scenes with the music", "sceneChanges")
         slider("Bars per scene", "sceneBars", 4f, 32f, true)

@@ -1,5 +1,42 @@
 # Changes
 
+## [1.19.0] - 2026-12-16
+
+### Added
+- **Neon-city side-scroller.** The 8-bit side-scroller look is now a neon night-city run-and-gun with the song as the controller. It still uses the same import, preview, export, Release Pack and renderer, with one camera and no cutaways.
+  - The scene has a dithered night sky, stars that twinkle with the hi-hats and a cloud band. Three parallax tower layers have lit windows, beacons and neon signs that blink on the beat and flare with the bass, over a metal platform with hazard stripes and girders.
+  - The hero is an original orange-hooded runner with a blaster. Rapid blue blasts fire on beats and hits. Each kick peak is a purple drone shot down exactly on that kick, and it bursts into particles and a heart.
+  - New HUD: PLAYER 1, LEVEL and an HP bar at the top left, and SCORE and TIME at the top right, in a full blocky pixel font (A–Z, 0–9). The crown stays the HUD emblem, centred in the top bar.
+  - **CRT screen** (new switch, on in the preset): scanlines on every game-pixel row, a vignette and rounded corners, drawn over the game layer.
+  - A level card at the clip start shows the city and the rule.
+- **A level per track (`LevelSpec`).** Each track gets a city, a boss and exactly one rule, derived deterministically from the analysis and the look's seed. Each can be picked under **8-bit side-scroller** in the look settings (Auto, or a fixed choice). The picks stay with the song when you change presets.
+  - **Cities** (palette and skyline generator): Neon Violet, Magenta Rain, Cyan Grid, Toxic Acid, Amber Smog, Ice Chrome.
+  - **Bosses** (procedurally assembled; parts vary with the level): Thruster skull fires a spread shot on every bar line. Shield eye sweeps a laser across the platform every bar. Hive mother sends drones diving at the hero on every beat.
+  - **Rules**, which change what happens on screen and not just the colours:
+    - **Low gravity**: long, floaty jumps on bar lines only.
+    - **Chasing wall**: a glitch wall closes in through each section and pushes the hero forward, and the hero dashes clear when a new section starts.
+    - **Snare swarm**: slow drones crowd in, and only snare hits shoot them down.
+    - **Mirror world**: the world flips and the hero runs the other way for 8 bars after the drop.
+    - **Bass ladder**: step platforms rise with the beat and the bass note, and the hero climbs them beat by beat.
+  - Auto only offers rules that fit the track. Mirror world needs a drop, Snare swarm a busy snare, Bass ladder a moving bass line, Low gravity a slower or calmer song, and Chasing wall a faster or louder one.
+- **The boss has to earn its place.** A full boss appears only for a drop with a real build-up or a sustained energy peak:
+  - A drop qualifies when it has strength ≥ 0.35, at least 1 s of approach after the previous drop, and louder than its build-up.
+  - An energy peak qualifies when the loudest 4 bars average ≥ 0.72 and rise ≥ 0.12 above the 4 bars before.
+  - "BOSS ENCOUNTER !!!" blinks as it drops in, up to 4 bars before (5–12 s). Its HP bar at the bottom drains with every hit landed on a beat or hit through the fight. In the last bar the hero's energy beam drains the final 15%, and the boss dies exactly on the drop (or on the peak's bar line).
+  - Then it explodes, "STAGE CLEAR!" shows with the score, fireworks go off and LEVEL goes up.
+  - A drop without a build-up gets a mini-boss. A track with neither gets no boss.
+- **Lyric cues and the 8-bit library.** Timed lyric words fire song-specific moments at the word's start. The keywords are in `app/src/main/assets/retro/library.json`: fire → flame burst, money/cash → coin rain, crown/king → crown power-up, rain → rain, heart/love → hearts, gun/shoot → big blast, run → speed-up, fall → a pit to jump, night → lights out, plus synonyms. Matching handles case, punctuation, two-word phrases and simple word endings, with a cooldown so repeated hooks don't flood the screen. Without lyrics nothing fires. How to add entries: `docs/RETRO-LIBRARY.md`.
+
+### Changed
+- The meadow/desert/ruins/ice/volcano biomes, slimes, coins-on-every-beat and gem pickups from 1.18.0 are replaced by the neon city, drones and blasts.
+- Every frame is still a pure function of song time, the analysis, the `LevelSpec` and the lyric cues.
+
+### Tests
+- `LevelSpecTest`: a track always gets the same level, the picks override Auto, the rule fits the track, the library asset covers every event, words fire on their timestamps (endings, apostrophes, case), phrases win and repeats cool down, and no lyrics means no cues.
+- `RetroScrollerTest`: the boss earns its place and dies on the drop (HP above 0 until the drop, 0 on it), a flat song gets no boss, and two level specs draw different worlds while each one is deterministic.
+
+Compile-checked and JVM-tested on the development box (see docs/VERIFICATION.md). Awaiting CI and Christian's device test.
+
 ## [1.18.0] - 2026-12-15
 
 ### Added

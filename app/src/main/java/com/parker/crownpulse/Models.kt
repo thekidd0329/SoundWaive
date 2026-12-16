@@ -293,6 +293,9 @@ class Settings(var json: JSONObject = newLook()) {
                 "packYouTube" to PACK_YOUTUBE,
                 "packSquare" to PACK_SQUARE,
                 "lyricsPosition" to LYRICS_POSITIONS,
+                "levelCity" to LevelSpec.CITY_CHOICES,
+                "levelBoss" to LevelSpec.BOSS_CHOICES,
+                "levelRule" to LevelSpec.RULE_CHOICES,
             )
         for ((k, allowed) in enums) if (json.has(k) && json.optString(k) !in allowed) json.remove(k)
         for (k in
@@ -380,6 +383,10 @@ class Settings(var json: JSONObject = newLook()) {
                 "backgroundEnd",
                 "backgroundPulse",
                 "aiEnhance",
+                // The side-scroller level picks belong to the song, like the lyrics.
+                "levelCity",
+                "levelBoss",
+                "levelRule",
             )
         val retained = sessionKeys.filter { json.has(it) }.associateWith { json.get(it) }
         json = newLook()
@@ -520,6 +527,7 @@ class Settings(var json: JSONObject = newLook()) {
                 set("grain", 0.0)
                 set("vignette", .12)
                 set("glitch", 0.0)
+                set("crt", true)
                 set("sceneChanges", true)
                 set("sceneBars", 8)
                 set("shockwaves", false)
@@ -735,6 +743,12 @@ class Settings(var json: JSONObject = newLook()) {
                 "textColor" to "#F5F5F5",
                 "syncOffset" to 0.0,
                 "tempoOverride" to 0.0,
+                // 1.19 side-scroller level: city, boss and rule derived from the song ("Auto")
+                // unless picked; the CRT screen pass (the side-scroller preset turns it on).
+                "levelCity" to LevelSpec.AUTO,
+                "levelBoss" to LevelSpec.AUTO,
+                "levelRule" to LevelSpec.AUTO,
+                "crt" to false,
                 // 1.4 beat effects: on for new looks and presets. Looks stored before 1.4
                 // (no lookVersion) get the three switches set to off when they load.
                 "shockwaves" to true,

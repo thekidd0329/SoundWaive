@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "about": "SoundWaive 8-bit library: lyric keywords and phrases mapped to side-scroller events. See docs/RETRO-LIBRARY.md.",
+  "entries": [
+    { "event": "flame", "words": ["fire", "flame", "burn", "blaze", "lit", "hot", "heat", "smoke", "ignite", "inferno"] },
+    { "event": "coin_rain", "words": ["money", "cash", "rich", "gold", "coin", "bands", "racks", "paid", "dollar", "bank", "diamond"] },
+    { "event": "crown", "words": ["crown", "king", "queen", "throne", "royal", "royalty", "reign", "kingdom"] },
+    { "event": "rain", "words": ["rain", "storm", "tears", "cry", "thunder", "flood", "drown"] },
+    { "event": "hearts", "words": ["heart", "love", "lover", "kiss", "darling", "forever"] },
+    { "event": "big_blast", "words": ["gun", "shoot", "shot", "blast", "bang", "trigger", "bullet", "pull the trigger", "boom"] },
+    { "event": "speed", "words": ["run", "fast", "speed", "race", "rush", "faster", "chase", "fly"] },
+    { "event": "pit", "words": ["fall", "fell", "falling down", "sink", "deep", "abyss", "edge"] },
+    { "event": "lights_out", "words": ["night", "dark", "darkness", "midnight", "shadow", "lights out", "blackout"] }
+  ]
+}
